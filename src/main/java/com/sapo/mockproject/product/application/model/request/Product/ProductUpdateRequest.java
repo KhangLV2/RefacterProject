@@ -2,7 +2,7 @@ package com.sapo.mockproject.product.application.model.request.Product;
 
 import java.util.List;
 
-import com.sapo.mockproject.product.application.model.request.ProductVariant.ProductVariantUpdateDto;
+import com.sapo.mockproject.product.application.model.request.ProductVariant.ProductVariantUpdateRequest;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,5 +22,5 @@ public class ProductUpdateRequest {
     String option3name;
     MultipartFile imageUrl;
     String thumbnailUrl;
-    List<ProductVariantUpdateDto> variants;
+    List<ProductVariantUpdateRequest> variants;
 }

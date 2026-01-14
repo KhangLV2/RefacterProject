@@ -1,16 +1,13 @@
 package com.sapo.mockproject.product.domain.repository;
 
-
-import java.util.List;
-import java.util.Optional;
 import com.sapo.mockproject.product.domain.model.ProductVariant;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import java.util.List;
+import java.util.Optional;
 
-/**
- * Domain repository contract for ProductVariant.
- */
 public interface ProductVariantRepository {
+
     Page<ProductVariant> searchProductsVariant(String query, Pageable pageable);
 
     Page<ProductVariant> findAll(Pageable pageable);
@@ -20,6 +17,5 @@ public interface ProductVariantRepository {
     Optional<ProductVariant> findById(Long id);
 
     ProductVariant save(ProductVariant productVariant);
-
 
 }

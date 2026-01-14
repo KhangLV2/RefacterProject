@@ -24,7 +24,5 @@ public interface JpaProductVariantRepository extends JpaRepository<ProductVarian
             ) ORDER BY v.createdDate DESC
             """)
     Page<ProductVariant> searchProductsVariant(@Param(value = "query") String query, Pageable pageable);
-
-    @Override
-    Page<ProductVariant> findAll(Pageable pageable);
 }
+

@@ -1,5 +1,6 @@
 package com.sapo.mockproject.product.application.model.response;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -27,4 +28,16 @@ public class ProductResponse {
     private Long quantity;
     private Date createdDate;
     private String createdBy;
+
+    public record ProductVariantResponse(
+            Long id,
+            String productName,
+            String sku,
+            BigDecimal price,
+            Long stock,
+            String imageUrl,
+            String option1value,
+            String option2value,
+            String option3value
+    ){}
 }

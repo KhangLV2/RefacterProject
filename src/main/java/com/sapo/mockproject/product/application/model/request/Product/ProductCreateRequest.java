@@ -1,6 +1,6 @@
 package com.sapo.mockproject.product.application.model.request.Product;
 
-import com.sapo.mockproject.product.application.model.request.ProductVariant.ProductVariantCreateDto;
+import com.sapo.mockproject.product.application.model.request.ProductVariant.ProductVariantCreateRequest;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -29,5 +29,5 @@ public class ProductCreateRequest {
     String option2name;
     String option3name;
     MultipartFile imageUrl;
-    List<ProductVariantCreateDto> variants;
+    List<ProductVariantCreateRequest> variants;
 }

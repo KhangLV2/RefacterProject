@@ -1,19 +1,17 @@
 package com.sapo.mockproject.product.domain.repository;
 
+import com.nimbusds.jose.util.Pair;
 import com.sapo.mockproject.product.domain.model.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.util.Pair;
 import java.util.Optional;
 
-/**
- * Domain repository contract for Product.
- */
 public interface ProductRepository {
+
     Page<Product> searchProducts(String keyword,
                                  List<Long> categoryIds,
                                  LocalDate fromCreatedDate,

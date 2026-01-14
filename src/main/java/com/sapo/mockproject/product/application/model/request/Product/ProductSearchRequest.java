@@ -1,6 +1,7 @@
 package com.sapo.mockproject.product.application.model.request.Product;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -26,6 +27,6 @@ public class ProductSearchRequest {
     @Builder.Default
     Sort.Direction sortOrder = Sort.Direction.DESC;
     List<Long> categoryIds;
-    Date fromCreatedDate;
-    Date toCreatedDate;
+    LocalDate fromCreatedDate;
+    LocalDate toCreatedDate;
 }
