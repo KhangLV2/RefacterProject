@@ -53,15 +53,14 @@ public class ProductWriteService {
 
         if (req.getVariants() != null && !req.getVariants().isEmpty()) {
             List<ProductVariant> variants = req.getVariants().stream()
-                    .map(dto -> ProductVariant.builder()
-                            .sku(dto.getSku())
-                            .price(dto.getPrice())
-                            .stock(dto.getStock())
-                            .option1value(dto.getOption1value())
-                            .option2value(dto.getOption2value())
-                            .option3value(dto.getOption3value())
-                            .isDeleted(false)
-                            .build())
+                    .map(dto -> ProductVariant.create(
+                            dto.getSku(),
+                            dto.getPrice(),
+                            dto.getStock(),
+                            dto.getOption1value(),
+                            dto.getOption2value(),
+                            dto.getOption3value()
+                    ))
                     .toList();
             product.addVariants(variants);
         }
@@ -97,15 +96,14 @@ public class ProductWriteService {
                             dto.getStock(), dto.getOption1value(),
                             dto.getOption2value(), dto.getOption3value());
                 } else {
-                    variant = ProductVariant.builder()
-                            .sku(dto.getSku())
-                            .price(BigDecimal.valueOf(dto.getPrice()))
-                            .stock(dto.getStock())
-                            .option1value(dto.getOption1value())
-                            .option2value(dto.getOption2value())
-                            .option3value(dto.getOption3value())
-                            .isDeleted(false)
-                            .build();
+                    variant = ProductVariant.create(
+                            dto.getSku(),
+                            BigDecimal.valueOf(dto.getPrice()),
+                            dto.getStock(),
+                            dto.getOption1value(),
+                            dto.getOption2value(),
+                            dto.getOption3value()
+                    );
                 }
                 variant.setProduct(product);
                 updatedVariants.add(variant);

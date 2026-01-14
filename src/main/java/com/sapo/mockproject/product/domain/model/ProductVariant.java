@@ -59,7 +59,19 @@ public class ProductVariant extends BaseEntity {
     @Column(nullable = false)
     private Long version = 0L;
 
-    // ======= DOMAIN LOGIC =======
+    public static ProductVariant create(String sku,BigDecimal price,
+                       Long stock,String option1value,
+                       String option2value,String option3value){
+        return ProductVariant.builder()
+                .sku(sku)
+                .price(price)
+                .stock(stock)
+                .option1value(option1value)
+                .option2value(option2value)
+                .option3value(option3value)
+                .isDeleted(false)
+                .build();
+    }
 
     public void update(String sku, BigDecimal price, Long stock,
                        String opt1, String opt2, String opt3) {
@@ -76,10 +88,6 @@ public class ProductVariant extends BaseEntity {
             storageUtil.deleteImage(this.imageUrl);
         }
         this.imageUrl = newImageUrl;
-    }
-
-    public void adjustStock(long delta) {
-        this.stock = Math.max(0, this.stock + delta);
     }
 
     public void markDeleted() {

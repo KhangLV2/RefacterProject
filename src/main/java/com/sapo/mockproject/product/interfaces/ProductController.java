@@ -8,6 +8,7 @@ import com.sapo.mockproject.product.application.model.response.ProductVariantRes
 import com.sapo.mockproject.product.application.service.ProductReadService;
 import com.sapo.mockproject.product.application.service.ProductWriteService;
 import com.sapo.mockproject.shared.domain.entity.BaseResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(value = "/products")
 @RequiredArgsConstructor
@@ -34,70 +37,50 @@ public class ProductController {
     ProductWriteService productWriteService;
 
     @GetMapping()
-    public ResponseEntity<BaseResponse<PagedModel<ProductResponse>>> getAllProducts(@ModelAttribute ProductSearchRequest productSearchRequest) {
-        PagedModel<ProductResponse> productResponsePagedModel = this.productReadService.getAllProducts(productSearchRequest);
-        BaseResponse<PagedModel<ProductResponse>> response = BaseResponse.<PagedModel<ProductResponse>>builder()
-                .data(productResponsePagedModel)
-                .message("Get all products successfully")
-                .build();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    List<ProductResponse> getAllProducts(@ModelAttribute ProductSearchRequest productSearchRequest,
+                                         HttpServletResponse response){
+        PagedModel<ProductResponse> result = this.productReadService.getAllProducts(productSearchRequest);
+        response.addHeader("X-Current-Page", String.valueOf(productSearchRequest.getPage()));
+        response.addHeader("X-Page-Size", String.valueOf(productSearchRequest.getLimit()));
+        return result.getContent();
     }
 
-    @GetMapping(value = "/{id}")
-    public ResponseEntity<BaseResponse<ProductResponse>> findByID(@PathVariable Long id) {
-        ProductResponse productResponse = this.productReadService.getProductById(id);
-        BaseResponse<ProductResponse> response = BaseResponse.<ProductResponse>builder()
-                .data(productResponse)
-                .message("OK")
-                .build();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+
+    @GetMapping("/{id}")
+    public ProductResponse findByID(@PathVariable Long id) {
+        return this.productReadService.getProductById(id);
     }
 
-    @GetMapping(value = "/variants")
-    public ResponseEntity<BaseResponse<PagedModel<ProductVariantResponse>>> getProductVariant(@ModelAttribute ProductSearchRequest productSearchRequest) {
-        PagedModel<ProductVariantResponse> productResponsePagedModel = this.productReadService.getAllProductVariants(productSearchRequest);
-        BaseResponse<PagedModel<ProductVariantResponse>> response = BaseResponse.<PagedModel<ProductVariantResponse>>builder()
-                .data(productResponsePagedModel)
-                .message("Get all product variants successfully")
-                .build();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    @GetMapping("/variants")
+    public List<ProductVariantResponse> getProductVariants(@ModelAttribute ProductSearchRequest productSearchRequest,
+                                                           HttpServletResponse response) {
+
+        PagedModel<ProductVariantResponse> paged =
+                this.productReadService.getAllProductVariants(productSearchRequest);
+        response.addHeader("X-Current-Page", String.valueOf(productSearchRequest.getPage()));
+        response.addHeader("X-Page-Size", String.valueOf(productSearchRequest.getLimit()));
+        return paged.getContent();
     }
+
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<BaseResponse<ProductResponse>> createProduct(@ModelAttribute @Valid ProductCreateRequest productCreateRequest) {
-        ProductResponse productResponse = this.productWriteService.createProduct(productCreateRequest);
-        BaseResponse<ProductResponse> response = BaseResponse.<ProductResponse>builder()
-                .message("Create product successfully")
-                .data(productResponse)
-                .build();
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ProductResponse createProduct(@ModelAttribute @Valid ProductCreateRequest productCreateRequest) {
+        return this.productWriteService.createProduct(productCreateRequest);
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<BaseResponse<ProductResponse>> updateProduct(@PathVariable Long id, @ModelAttribute @Valid ProductUpdateRequest productUpdateRequest) {
-        ProductResponse productResponse = this.productWriteService.updateProduct(id, productUpdateRequest);
-        BaseResponse<ProductResponse> response = BaseResponse.<ProductResponse>builder()
-                .data(productResponse)
-                .message("Product updated successfully")
-                .build();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    public ProductResponse updateProduct(@PathVariable Long id,
+                                         @ModelAttribute @Valid ProductUpdateRequest productUpdateRequest) {
+        return this.productWriteService.updateProduct(id, productUpdateRequest);
     }
 
-    @DeleteMapping(value = "/{ids}")
-    public ResponseEntity<BaseResponse<Void>> delete(@PathVariable Long ids) {
-        this.productWriteService.deleteProduct(ids);
-        BaseResponse<Void> response = BaseResponse.<Void>builder()
-                .message("Product deleted successfully")
-                .build();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    @DeleteMapping("/{id}")
+    public void deleteProduct(@PathVariable Long id) {
+        this.productWriteService.deleteProduct(id);
     }
 
-    @DeleteMapping(value = "/variants/{ids}")
-    public ResponseEntity<BaseResponse<Void>> deleteProductVariant(@PathVariable Long ids) {
-        this.productWriteService.deleteProductVariant(ids);
-        BaseResponse<Void> response = BaseResponse.<Void>builder()
-                .message("Product variant deleted successfully")
-                .build();
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    @DeleteMapping("/variants/{id}")
+    public void deleteProductVariant(@PathVariable Long id) {
+        this.productWriteService.deleteProductVariant(id);
     }
 }
