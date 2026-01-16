@@ -12,17 +12,22 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface JpaProductVariantRepository extends JpaRepository<ProductVariant, Long>, ProductVariantRepository {
     @Override
-    @Query(value = """
-            SELECT v FROM ProductVariant v
-            WHERE v.product.id IN
-            (SELECT DISTINCT p.id
-                FROM Product p
-                JOIN p.variants v
-                WHERE ((:query IS NULL OR (LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))))
-                OR (:query IS NULL OR (LOWER(v.sku) LIKE LOWER(CONCAT('%', :query, '%')))))
-                AND p.isDeleted = FALSE
-            ) ORDER BY v.createdDate DESC
-            """)
-    Page<ProductVariant> searchProductsVariant(@Param(value = "query") String query, Pageable pageable);
+    @Query("""
+    SELECT DISTINCT v
+    FROM ProductVariant v
+    JOIN v.product p
+    WHERE p.isDeleted = FALSE
+      AND (
+           :query IS NULL
+           OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))
+           OR LOWER(v.sku)  LIKE LOWER(CONCAT('%', :query, '%'))
+      )
+    ORDER BY v.createdDate DESC
+    """)
+    Page<ProductVariant> searchProductsVariant(
+            @Param("query") String query,
+            Pageable pageable
+    );
+
 }
 

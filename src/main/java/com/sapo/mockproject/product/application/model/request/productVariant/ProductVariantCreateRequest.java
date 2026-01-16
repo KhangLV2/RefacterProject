@@ -1,4 +1,4 @@
-package com.sapo.mockproject.product.application.model.request.ProductVariant;
+package com.sapo.mockproject.product.application.model.request.productVariant;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,8 +8,6 @@ import lombok.Setter;
 import java.math.BigDecimal;
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class ProductVariantCreateRequest {
     private String sku;
     private BigDecimal price;

@@ -1,6 +1,6 @@
 package com.sapo.mockproject.product.domain.model;
 
-import com.sapo.mockproject.Utils.StorageUtil;
+import com.sapo.mockproject.utils.StorageUtil;
 import com.sapo.mockproject.shared.domain.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -81,6 +81,22 @@ public class ProductVariant extends BaseEntity {
         this.option1value = opt1;
         this.option2value = opt2;
         this.option3value = opt3;
+    }
+
+    public void updateFrom(ProductVariant source) {
+        this.sku = source.sku;
+        this.price = source.price;
+        this.stock = source.stock;
+        this.option1value = source.option1value;
+        this.option2value = source.option2value;
+        this.option3value = source.option3value;
+    }
+
+    //xác định 2 ProductVariant có phải là CÙNG MỘT THỰC THỂ không
+    public boolean sameIdentity(ProductVariant other) {
+        return other != null
+                && this.id != null
+                && this.id.equals(other.id);
     }
 
     public void updateImage(String newImageUrl, StorageUtil storageUtil) {

@@ -1,6 +1,6 @@
-package com.sapo.mockproject.product.application.model.request.Product;
+package com.sapo.mockproject.product.application.model.request.product;
 
-import com.sapo.mockproject.product.application.model.request.ProductVariant.ProductVariantCreateRequest;
+import com.sapo.mockproject.product.application.model.request.productVariant.ProductVariantCreateRequest;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
@@ -15,10 +15,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductCreateRequest {
     @NotBlank(message = "Name is required")
     String name;

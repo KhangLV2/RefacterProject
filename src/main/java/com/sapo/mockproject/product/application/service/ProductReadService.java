@@ -1,6 +1,6 @@
 package com.sapo.mockproject.product.application.service;
 
-import com.sapo.mockproject.product.application.model.request.Product.ProductSearchRequest;
+import com.sapo.mockproject.product.application.model.request.product.ProductSearchRequest;
 import com.sapo.mockproject.product.application.model.response.ProductResponse;
 import com.sapo.mockproject.product.application.model.response.ProductVariantResponse;
 import com.sapo.mockproject.product.domain.model.Product;

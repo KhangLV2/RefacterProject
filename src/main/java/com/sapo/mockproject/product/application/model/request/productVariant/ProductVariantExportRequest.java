@@ -1,7 +1,7 @@
-package com.sapo.mockproject.product.application.model.request.ProductVariant;
+package com.sapo.mockproject.product.application.model.request.productVariant;
 
-import com.sapo.mockproject.contants.ExportType;
-import com.sapo.mockproject.product.application.model.request.Product.ProductSearchRequest;
+import com.sapo.mockproject.contant.ExportType;
+import com.sapo.mockproject.product.application.model.request.product.ProductSearchRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;

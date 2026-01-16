@@ -1,4 +1,4 @@
-package com.sapo.mockproject.product.application.model.request.ProductVariant;
+package com.sapo.mockproject.product.application.model.request.productVariant;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -9,8 +9,6 @@ import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 @Getter
 @Setter
-@AllArgsConstructor
-@NoArgsConstructor
 public class ProductVariantUpdateRequest {
     MultipartFile imageUrl;
     String sku;

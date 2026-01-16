@@ -1,4 +1,4 @@
-package com.sapo.mockproject.product.application.model.request.Category;
+package com.sapo.mockproject.product.application.model.request.category;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;

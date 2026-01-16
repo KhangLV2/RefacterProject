@@ -1,4 +1,4 @@
-package com.sapo.mockproject.Utils;
+package com.sapo.mockproject.utils;
 
 import com.sapo.mockproject.shared.domain.exception.AppException;
 import com.sapo.mockproject.shared.domain.exception.ExceptionVariable;
@@ -21,32 +21,24 @@ public class StorageUtil {
     HttpServletRequest httpServletRequest;
 
     public String uploadFile(MultipartFile avatarFile) {
-        BufferedOutputStream bufferedOutputStream = null;
-        FileOutputStream fos = null;
         try {
             String fileName = System.currentTimeMillis() + "_" + avatarFile.getOriginalFilename();
             String pathToResources = this.getPathToResources();
-            fos = new FileOutputStream(pathToResources + fileName);
-            bufferedOutputStream = new BufferedOutputStream(fos);
-            bufferedOutputStream.write(avatarFile.getBytes());
-            bufferedOutputStream.flush();
+
+            try (FileOutputStream fos = new FileOutputStream(pathToResources + fileName);
+                 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+
+                bos.write(avatarFile.getBytes());
+                bos.flush();
+            }
+
             return fileName;
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error("Upload file failed", e);
             throw new AppException(ExceptionVariable.SERVER_INTERNAL_ERROR);
-        } finally {
-            try {
-                if (bufferedOutputStream != null) {
-                    bufferedOutputStream.close();
-                }
-                if (fos != null) {
-                    fos.close();
-                }
-            } catch (Exception e) {
-                log.error(e.getMessage());
-            }
         }
     }
+
 
     public String getImageUrl(String fileName) {
         String host = this.httpServletRequest.getServerName();

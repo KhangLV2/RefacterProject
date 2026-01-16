@@ -1,7 +1,7 @@
-package com.sapo.mockproject.Utils.ExportFile;
+package com.sapo.mockproject.utils.exportFile;
 
 import java.util.Map;
-import com.sapo.mockproject.contants.ExportType;
+import com.sapo.mockproject.contant.ExportType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

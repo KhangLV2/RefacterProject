@@ -1,6 +1,6 @@
-package com.sapo.mockproject.Utils.ExportFile;
+package com.sapo.mockproject.utils.exportFile;
 
-import com.sapo.mockproject.Utils.StorageUtil;
+import com.sapo.mockproject.utils.StorageUtil;
 import com.sapo.mockproject.shared.domain.exception.AppException;
 import com.sapo.mockproject.shared.domain.exception.ExceptionVariable;
 import jakarta.servlet.http.HttpServletResponse;

@@ -1,4 +1,4 @@
-package com.sapo.mockproject.contants;
+package com.sapo.mockproject.contant;
 
 public enum ExportType {
     CSV,

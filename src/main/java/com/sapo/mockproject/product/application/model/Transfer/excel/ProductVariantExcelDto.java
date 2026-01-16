@@ -1,4 +1,4 @@
-package com.sapo.mockproject.product.application.model.Transfer.Excel;
+package com.sapo.mockproject.product.application.model.Transfer.excel;
 
 import java.math.BigDecimal;
 import java.time.Instant;

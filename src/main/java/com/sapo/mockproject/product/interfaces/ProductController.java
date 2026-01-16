@@ -1,22 +1,19 @@
 package com.sapo.mockproject.product.interfaces;
 
-import com.sapo.mockproject.product.application.model.request.Product.ProductCreateRequest;
-import com.sapo.mockproject.product.application.model.request.Product.ProductSearchRequest;
-import com.sapo.mockproject.product.application.model.request.Product.ProductUpdateRequest;
+import com.sapo.mockproject.product.application.model.request.product.ProductCreateRequest;
+import com.sapo.mockproject.product.application.model.request.product.ProductSearchRequest;
+import com.sapo.mockproject.product.application.model.request.product.ProductUpdateRequest;
 import com.sapo.mockproject.product.application.model.response.ProductResponse;
 import com.sapo.mockproject.product.application.model.response.ProductVariantResponse;
 import com.sapo.mockproject.product.application.service.ProductReadService;
 import com.sapo.mockproject.product.application.service.ProductWriteService;
-import com.sapo.mockproject.shared.domain.entity.BaseResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.web.PagedModel;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;

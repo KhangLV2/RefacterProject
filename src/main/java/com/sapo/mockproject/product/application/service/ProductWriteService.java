@@ -1,8 +1,8 @@
 package com.sapo.mockproject.product.application.service;
 
-import com.sapo.mockproject.Utils.StorageUtil;
-import com.sapo.mockproject.product.application.model.request.Product.ProductCreateRequest;
-import com.sapo.mockproject.product.application.model.request.Product.ProductUpdateRequest;
+import com.sapo.mockproject.utils.StorageUtil;
+import com.sapo.mockproject.product.application.model.request.product.ProductCreateRequest;
+import com.sapo.mockproject.product.application.model.request.product.ProductUpdateRequest;
 import com.sapo.mockproject.product.application.model.response.ProductResponse;
 import com.sapo.mockproject.product.domain.model.Category;
 import com.sapo.mockproject.product.domain.model.Product;
@@ -15,10 +15,8 @@ import com.sapo.mockproject.shared.domain.exception.ExceptionVariable;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -32,14 +30,11 @@ public class ProductWriteService {
     private final StorageUtil storageUtil;
 
     public ProductResponse createProduct(ProductCreateRequest req) {
+
         Category category = categoryRepository.findById(req.getCategoryId())
                 .orElseThrow(() -> new AppException(ExceptionVariable.CATEGORY_NOT_FOUND));
 
-        String imageUrl = null;
-        if (req.getImageUrl() != null && !req.getImageUrl().isEmpty()) {
-            imageUrl = storageUtil.uploadFile(req.getImageUrl());
-        }
-
+        String imageUrl = uploadImageIfPresent(req.getImageUrl());
 
         Product product = Product.create(
                 category,
@@ -51,69 +46,41 @@ public class ProductWriteService {
                 imageUrl
         );
 
-        if (req.getVariants() != null && !req.getVariants().isEmpty()) {
-            List<ProductVariant> variants = req.getVariants().stream()
-                    .map(dto -> ProductVariant.create(
-                            dto.getSku(),
-                            dto.getPrice(),
-                            dto.getStock(),
-                            dto.getOption1value(),
-                            dto.getOption2value(),
-                            dto.getOption3value()
-                    ))
-                    .toList();
-            product.addVariants(variants);
-        }
+        product.generateVariants(req.getVariants());
 
         productRepository.save(product);
         return productMapper.toProductResponse(product);
     }
 
+
     public ProductResponse updateProduct(Long id, ProductUpdateRequest req) {
+
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(ExceptionVariable.PRODUCT_NOT_FOUND));
+
         Category category = categoryRepository.findById(req.getCategoryId())
                 .orElseThrow(() -> new AppException(ExceptionVariable.CATEGORY_NOT_FOUND));
 
-        product.updateInfo(req.getName(), req.getDescription(),
-                req.getOption1name(), req.getOption2name(), req.getOption3name());
+        product.updateInfo(
+                req.getName(),
+                req.getDescription(),
+                req.getOption1name(),
+                req.getOption2name(),
+                req.getOption3name()
+        );
         product.changeCategory(category);
 
-        if (req.getImageUrl() != null && !req.getImageUrl().isEmpty()) {
-            String newImageUrl = storageUtil.uploadFile(req.getImageUrl());
+        String newImageUrl = uploadImageIfPresent(req.getImageUrl());
+        if (newImageUrl != null) {
             product.updateImage(newImageUrl, storageUtil);
         }
 
-
-        if (req.getVariants() != null) {
-            List<ProductVariant> updatedVariants = new ArrayList<>();
-            for (var dto : req.getVariants()) {
-                ProductVariant variant;
-                if (dto.getId() != null) {
-                    variant = productVariantRepository.findById(dto.getId())
-                            .orElseThrow(() -> new AppException(ExceptionVariable.PRODUCT_VARIANT_NOT_FOUND));
-                    variant.update(dto.getSku(), BigDecimal.valueOf(dto.getPrice()),
-                            dto.getStock(), dto.getOption1value(),
-                            dto.getOption2value(), dto.getOption3value());
-                } else {
-                    variant = ProductVariant.create(
-                            dto.getSku(),
-                            BigDecimal.valueOf(dto.getPrice()),
-                            dto.getStock(),
-                            dto.getOption1value(),
-                            dto.getOption2value(),
-                            dto.getOption3value()
-                    );
-                }
-                variant.setProduct(product);
-                updatedVariants.add(variant);
-            }
-            product.replaceVariants(updatedVariants);
-        }
+        product.syncVariants(req.getVariants());
 
         productRepository.save(product);
         return productMapper.toProductResponse(product);
     }
+
 
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id)
@@ -127,5 +94,12 @@ public class ProductWriteService {
                 .orElseThrow(() -> new AppException(ExceptionVariable.PRODUCT_VARIANT_NOT_FOUND));
         variant.markDeleted();
         productVariantRepository.save(variant);
+    }
+
+    private String uploadImageIfPresent(MultipartFile imageFile) {
+        if (imageFile == null || imageFile.isEmpty()) {
+            return null;
+        }
+        return storageUtil.uploadFile(imageFile);
     }
 }

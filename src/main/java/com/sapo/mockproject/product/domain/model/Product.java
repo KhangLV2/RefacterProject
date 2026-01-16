@@ -1,6 +1,8 @@
 package com.sapo.mockproject.product.domain.model;
 
-import com.sapo.mockproject.Utils.StorageUtil;
+import com.sapo.mockproject.product.application.model.request.productVariant.ProductVariantCreateRequest;
+import com.sapo.mockproject.product.application.model.request.productVariant.ProductVariantUpdateRequest;
+import com.sapo.mockproject.utils.StorageUtil;
 import com.sapo.mockproject.shared.domain.entity.BaseEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -13,9 +15,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -87,6 +93,47 @@ public class Product extends BaseEntity {
         if (list != null) list.forEach(this::addVariant);
     }
 
+    public void updateVariants(List<ProductVariant> newVariants) {
+        for (ProductVariant existing : this.variants) {
+            boolean stillExists = newVariants.stream()
+                    .anyMatch(v -> v.sameIdentity(existing));
+            if (!stillExists) {
+                existing.markDeleted();
+            }
+        }
+
+        for (ProductVariant newVar : newVariants) {
+            ProductVariant existing = this.variants.stream()
+                    .filter(v -> v.sameIdentity(newVar))
+                    .findFirst()
+                    .orElse(null);
+
+            if (existing != null) {
+                existing.updateFrom(newVar);
+            } else {
+                this.addVariant(newVar);
+            }
+        }
+    }
+
+    public void generateVariants(List<ProductVariantCreateRequest> dtos) {
+        if (dtos == null || dtos.isEmpty()) {
+            return;
+        }
+
+        for (ProductVariantCreateRequest dto : dtos) {
+            ProductVariant variant = ProductVariant.create(
+                    dto.getSku(),
+                    dto.getPrice(),
+                    dto.getStock(),
+                    dto.getOption1value(),
+                    dto.getOption2value(),
+                    dto.getOption3value()
+            );
+            this.addVariant(variant);
+        }
+    }
+
     public void updateInfo(String name, String desc, String opt1, String opt2, String opt3) {
         this.name = name;
         this.description = desc;
@@ -94,6 +141,50 @@ public class Product extends BaseEntity {
         this.option2name = opt2;
         this.option3name = opt3;
     }
+
+    public void syncVariants(List<ProductVariantUpdateRequest> dtos) {
+        if (dtos == null) return;
+
+        Map<Long, ProductVariantUpdateRequest> dtoMap = new HashMap<>();
+        for (ProductVariantUpdateRequest dto : dtos) {
+            if (dto.getId() != null) {
+                dtoMap.put(dto.getId(), dto);
+            }
+        }
+
+        for (ProductVariant existing : this.variants) {
+            ProductVariantUpdateRequest dto = dtoMap.remove(existing.getId());
+
+            if (dto != null) {
+                existing.update(
+                        dto.getSku(),
+                        BigDecimal.valueOf((dto.getPrice())),
+                        dto.getStock(),
+                        dto.getOption1value(),
+                        dto.getOption2value(),
+                        dto.getOption3value()
+                );
+            } else {
+                existing.markDeleted();
+            }
+        }
+
+        for (ProductVariantUpdateRequest dto : dtos) {
+            if (dto.getId() == null) {
+                this.addVariant(
+                        ProductVariant.create(
+                                dto.getSku(),
+                                BigDecimal.valueOf(dto.getPrice()),
+                                dto.getStock(),
+                                dto.getOption1value(),
+                                dto.getOption2value(),
+                                dto.getOption3value()
+                        )
+                );
+            }
+        }
+    }
+
 
     public void changeCategory(Category category) {
         this.category = category;
