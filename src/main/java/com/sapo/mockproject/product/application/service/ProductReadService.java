@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class ProductReadService {
 
     private final ProductRepository productRepository;
@@ -28,6 +27,7 @@ public class ProductReadService {
     private final ProductMapper productMapper;
     private final ProductVariantMapper productVariantMapper;
 
+    @Transactional(readOnly = true)
     public PagedModel<ProductResponse> getAllProducts(ProductSearchRequest req) {
         Sort sort = Sort.by(req.getSortOrder(), "createdDate");
         Pageable pageable = PageRequest.of(req.getPage(), req.getLimit(), sort);
@@ -41,12 +41,14 @@ public class ProductReadService {
         return new PagedModel<>(products.map(productMapper::toProductResponse));
     }
 
+    @Transactional(readOnly = true)
     public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(ExceptionVariable.PRODUCT_NOT_FOUND));
         return productMapper.toProductResponse(product);
     }
 
+    @Transactional(readOnly = true)
     public PagedModel<ProductVariantResponse> getAllProductVariants(ProductSearchRequest req) {
         Pageable pageable = PageRequest.of(req.getPage(), req.getLimit());
         Page<ProductVariant> variants = productVariantRepository.searchProductsVariant(req.getQuery(), pageable);

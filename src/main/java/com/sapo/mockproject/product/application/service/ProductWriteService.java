@@ -20,7 +20,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class ProductWriteService {
 
     private final ProductRepository productRepository;
@@ -29,6 +28,7 @@ public class ProductWriteService {
     private final ProductMapper productMapper;
     private final StorageUtil storageUtil;
 
+    @Transactional(readOnly = true)
     public ProductResponse createProduct(ProductCreateRequest req) {
 
         Category category = categoryRepository.findById(req.getCategoryId())
@@ -52,7 +52,7 @@ public class ProductWriteService {
         return productMapper.toProductResponse(product);
     }
 
-
+    @Transactional(readOnly = true)
     public ProductResponse updateProduct(Long id, ProductUpdateRequest req) {
 
         Product product = productRepository.findById(id)
@@ -81,7 +81,7 @@ public class ProductWriteService {
         return productMapper.toProductResponse(product);
     }
 
-
+    @Transactional(readOnly = true)
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(ExceptionVariable.PRODUCT_NOT_FOUND));
@@ -89,6 +89,7 @@ public class ProductWriteService {
         productRepository.save(product);
     }
 
+    @Transactional(readOnly = true)
     public void deleteProductVariant(Long id) {
         ProductVariant variant = productVariantRepository.findById(id)
                 .orElseThrow(() -> new AppException(ExceptionVariable.PRODUCT_VARIANT_NOT_FOUND));
